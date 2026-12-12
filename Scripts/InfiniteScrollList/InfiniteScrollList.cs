@@ -36,6 +36,8 @@ namespace TwoOneTwoGames.UIManager.InfiniteScrollList
 
         private readonly List<ListRow> _rows = new();
 
+        private int _firstVisibleRow;
+        private int _lastVisibleRow = -1;
         private float _headerSize;
         private bool _isScrollActive;
         private bool _isScrollBottom;
@@ -143,6 +145,8 @@ namespace TwoOneTwoGames.UIManager.InfiniteScrollList
         {
             StopAllScrollCoroutines();
             _rows.Clear();
+            _firstVisibleRow = 0;
+            _lastVisibleRow = -1;
             ToTop();
             UpdateContainerSize(_rows.Count);
         }
@@ -226,18 +230,69 @@ namespace TwoOneTwoGames.UIManager.InfiniteScrollList
 
         private void NotifyRowsVisibility()
         {
-            foreach (var row in _rows)
+            GetVisibleRows(out var first, out var last);
+            for (var i = _firstVisibleRow; i <= _lastVisibleRow; i++)
             {
-                if (IsCenterInViewPort(row.Position))
+                if (i < first || i > last)
                 {
-                    RowVisibleEvent?.Invoke(this, row);
-                }
-                else
-                {
-                    RowHiddenEvent?.Invoke(this, row);
+                    RowHiddenEvent?.Invoke(this, _rows[i]);
                 }
             }
+
+            _firstVisibleRow = first;
+            _lastVisibleRow = last;
+            for (var i = first; i <= last; i++)
+            {
+                RowVisibleEvent?.Invoke(this, _rows[i]);
+            }
+
             RowsVisibilityUpdatedEvent?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void GetVisibleRows(out int first, out int last)
+        {
+            first = 0;
+            last = _rows.Count - 1;
+            if (_rows.Count == 0)
+            {
+                return;
+            }
+
+            var topRowY = GetViewportY(_rows[0].Position);
+            var rowStepY = topRowY - GetViewportY(_rows[0].Position - _rowHeight - _verticalSpacing);
+            if (rowStepY > 0f)
+            {
+                var viewPortRect = _viewPort.rect;
+                first = Mathf.Clamp(Mathf.FloorToInt((topRowY - viewPortRect.yMax - _rowHeight) / rowStepY), 0, last);
+                last = Mathf.Clamp(Mathf.CeilToInt((topRowY - viewPortRect.yMin + _rowHeight) / rowStepY), 0, last);
+            }
+
+            while (first <= last && !IsCenterInViewPort(_rows[first].Position))
+            {
+                first++;
+            }
+
+            while (last >= first && !IsCenterInViewPort(_rows[last].Position))
+            {
+                last--;
+            }
+
+            if (first > last)
+            {
+                first = 0;
+                last = -1;
+                return;
+            }
+
+            while (first > 0 && IsCenterInViewPort(_rows[first - 1].Position))
+            {
+                first--;
+            }
+
+            while (last < _rows.Count - 1 && IsCenterInViewPort(_rows[last + 1].Position))
+            {
+                last++;
+            }
         }
 
         private void UpdateContainerSize(int rowsCount)
@@ -345,11 +400,7 @@ namespace TwoOneTwoGames.UIManager.InfiniteScrollList
 
         private bool IsCenterInViewPort(float rowPosition)
         {
-            // Convert the point's Y position in content to world space
-            var worldPoint = _container.TransformPoint(new Vector3(0, rowPosition, 0));
-
-            // Convert the world space position to the local space of the viewport
-            var localPointInViewport = _viewPort.InverseTransformPoint(worldPoint);
+            var localPointInViewportY = GetViewportY(rowPosition);
 
             // Get the vertical bounds of the viewport and add a tolerance of third of the row height.
             var tolerance = _rowHeight;
@@ -358,7 +409,16 @@ namespace TwoOneTwoGames.UIManager.InfiniteScrollList
             var viewportMaxY = viewPortRect.yMax + tolerance;
 
             // Check if the Y position is within the viewport's vertical bounds
-            return localPointInViewport.y >= viewportMinY && localPointInViewport.y <= viewportMaxY;
+            return localPointInViewportY >= viewportMinY && localPointInViewportY <= viewportMaxY;
+        }
+
+        private float GetViewportY(float rowPosition)
+        {
+            // Convert the point's Y position in content to world space
+            var worldPoint = _container.TransformPoint(new Vector3(0, rowPosition, 0));
+
+            // Convert the world space position to the local space of the viewport
+            return _viewPort.InverseTransformPoint(worldPoint).y;
         }
 
         private IEnumerator WaitForViewPortHeight(Action onEndOfFrameContinue)
