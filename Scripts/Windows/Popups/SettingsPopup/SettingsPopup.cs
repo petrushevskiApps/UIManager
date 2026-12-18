@@ -18,6 +18,9 @@ namespace TwoOneTwoGames.UIManager.Windows
         private UIToggle _vibrationToggle;
 
         [SerializeField]
+        private UIToggle _notificationsToggle;
+
+        [SerializeField]
         private UIButton _rateUsButton;
 
         [Header("Privacy Settings")]
@@ -56,6 +59,11 @@ namespace TwoOneTwoGames.UIManager.Windows
             _viewModel.AudioToggle.Subscribe(_audioToggle.SetData);
             _viewModel.MusicToggle.Subscribe(_musicToggle.SetData);
             _viewModel.VibrationToggle.Subscribe(_vibrationToggle.SetData);
+
+            if (_notificationsToggle != null)
+            {
+                _viewModel.NotificationsToggle.Subscribe(_notificationsToggle.SetData);
+            }
         }
 
         public override void Hide()
@@ -70,6 +78,11 @@ namespace TwoOneTwoGames.UIManager.Windows
             _viewModel.AudioToggle.Unsubscribe(_audioToggle.SetData);
             _viewModel.MusicToggle.Unsubscribe(_musicToggle.SetData);
             _viewModel.VibrationToggle.Unsubscribe(_vibrationToggle.SetData);
+
+            if (_notificationsToggle != null)
+            {
+                _viewModel.NotificationsToggle.Unsubscribe(_notificationsToggle.SetData);
+            }
         }
     }
 }

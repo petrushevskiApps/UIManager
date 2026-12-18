@@ -6,6 +6,7 @@ using TwoOneTwoGames.UIManager.Interfaces;
 using TwoOneTwoGames.UIManager.ScreenNavigation;
 using TwoOneTwoGames.UIManager.Utilities.ReactiveProperty;
 using UnityEngine;
+using Zenject;
 
 namespace TwoOneTwoGames.UIManager.Windows
 {
@@ -17,6 +18,7 @@ namespace TwoOneTwoGames.UIManager.Windows
         public IReadOnlyReactiveProperty<ToggleViewData> AudioToggle => _audioToggle;
         public IReadOnlyReactiveProperty<ToggleViewData> MusicToggle => _musicToggle;
         public IReadOnlyReactiveProperty<ToggleViewData> VibrationToggle => _vibrationToggle;
+        public IReadOnlyReactiveProperty<ToggleViewData> NotificationsToggle => _notificationsToggle;
         public IReactiveProperty<UIButtonViewData> PrivacyPolicyButton { get; }
         public IReactiveProperty<UIButtonViewData> PrivacySettingsButton { get; }
         public IReactiveProperty<UIButtonViewData> TermsOfUseButton { get; }
@@ -28,11 +30,13 @@ namespace TwoOneTwoGames.UIManager.Windows
         private readonly INavigationController _navigationController;
         private readonly ISettingsStateProvider _settingsStateProvider;
         private readonly ISettingsStateUpdater _settingsStateUpdater;
+        private readonly INotificationsSettingsState _notificationsSettingsState;
         private readonly IUiAnalyticsEventsHandler _analyticsEventsHandler;
 
         // Injected
         private readonly IUrlConfigurationProvider _urlConfigurationProvider;
         private readonly IReactiveProperty<ToggleViewData> _vibrationToggle;
+        private readonly IReactiveProperty<ToggleViewData> _notificationsToggle;
 
 
         public SettingsPopupViewModel(
@@ -40,18 +44,26 @@ namespace TwoOneTwoGames.UIManager.Windows
             INavigationController navigationController,
             ISettingsStateProvider settingsStateProvider,
             ISettingsStateUpdater settingsStateUpdater,
-            IUiAnalyticsEventsHandler analyticsEventsHandler)
+            IUiAnalyticsEventsHandler analyticsEventsHandler,
+            [InjectOptional] INotificationsSettingsState notificationsSettingsState)
         {
             _urlConfigurationProvider = urlConfigurationProvider;
             _navigationController = navigationController;
             _settingsStateProvider = settingsStateProvider;
             _settingsStateUpdater = settingsStateUpdater;
             _analyticsEventsHandler = analyticsEventsHandler;
+            _notificationsSettingsState = notificationsSettingsState;
 
             _audioToggle = new ReactiveProperty<ToggleViewData>();
             _musicToggle = new ReactiveProperty<ToggleViewData>();
             _vibrationToggle = new ReactiveProperty<ToggleViewData>();
+            _notificationsToggle = new ReactiveProperty<ToggleViewData>();
             SetToggles();
+
+            if (_notificationsSettingsState != null)
+            {
+                _notificationsSettingsState.NotificationsStateChanged += OnNotificationsStateChanged;
+            }
 
             Title = new ReactiveProperty<string>("Settings");
             Message = new ReactiveProperty<string>("Thank you for playing our game.");
@@ -132,6 +144,13 @@ namespace TwoOneTwoGames.UIManager.Windows
                 OnToggleStateChanged = VibrationToggleClicked,
                 IsActive = true
             };
+            _notificationsToggle.Value = new ToggleViewData
+            {
+                Label = "Notifications",
+                State = _notificationsSettingsState?.IsNotificationsActive ?? false,
+                OnToggleStateChanged = NotificationsToggleClicked,
+                IsActive = _notificationsSettingsState != null
+            };
         }
 
         protected virtual void AudioToggleClicked()
@@ -174,6 +193,28 @@ namespace TwoOneTwoGames.UIManager.Windows
                 ? "ON"
                 : "OFF";
             _analyticsEventsHandler.SendUiEvent(UiAnalyticsKeys.PlayerActions.Toggle, $"Vibrations_{state}");
+        }
+
+        protected virtual void NotificationsToggleClicked()
+        {
+            var newState = !_notificationsToggle.Value.State;
+            _notificationsToggle.Value = _notificationsToggle.Value with
+            {
+                State = newState
+            };
+            _notificationsSettingsState?.UpdateNotificationsState(newState);
+            string state = newState
+                ? "ON"
+                : "OFF";
+            _analyticsEventsHandler.SendUiEvent(UiAnalyticsKeys.PlayerActions.Toggle, $"Notifications_{state}");
+        }
+
+        private void OnNotificationsStateChanged()
+        {
+            _notificationsToggle.Value = _notificationsToggle.Value with
+            {
+                State = _notificationsSettingsState.IsNotificationsActive
+            };
         }
 
         private void OpenURL(string url)
