@@ -20,5 +20,9 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
         List<IReactiveProperty<UIButtonViewData>> ButtonViews { get; }
         void Clear();
         void PopupResumed();
+
+        void PopupClosed();
+
+        void BackTriggered(Action goBack);
     }
 }

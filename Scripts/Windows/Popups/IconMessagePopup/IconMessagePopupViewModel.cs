@@ -12,17 +12,17 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
 {
     public class IconMessagePopupViewModel: IIconMessagePopupViewModel
     {
-        // Reactive Properties
         public IReactiveProperty<string> Title { get; }
         public IReactiveProperty<string> Message { get; }
         public IReactiveProperty<ImageViewData> Icon { get; }
         public List<IReactiveProperty<UIButtonViewData>> ButtonViews { get; }
 
-        // Internal
         private Action _discardAction;
+        private Action _clickedAction;
+        private bool _isButtonClicked;
+        private bool _isClosed;
         private float _popupShownTime;
 
-        // Injected
         private readonly INavigationController _navigationController;
         private readonly IUiAnalyticsEventsHandler _analyticsEventsHandler;
 
@@ -50,9 +50,12 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
             Message.Value = message;
             Icon.Value = new ImageViewData(Color.white, true, icon);
             _discardAction = discardAction;
+            _clickedAction = null;
+            _isButtonClicked = false;
+            _isClosed = false;
             foreach (var viewData in buttonsViewData)
             {
-                ButtonViews.Add(new ReactiveProperty<UIButtonViewData>(viewData));
+                ButtonViews.Add(new ReactiveProperty<UIButtonViewData>(ClosingOnClick(viewData)));
             }
         }
 
@@ -67,8 +70,7 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
                 UiAnalyticsKeys.PlayerActions.Click, 
                 "BackgroundButton", 
                 GetPopupActiveTime());
-            _discardAction?.Invoke();
-            _navigationController.GoBack();
+            CloseThenRunAction(_navigationController.GoBack);
         }
 
         public void CloseClicked()
@@ -77,14 +79,73 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
                 UiAnalyticsKeys.PlayerActions.Click, 
                 "CloseButton", 
                 GetPopupActiveTime());
-            _discardAction?.Invoke();
-            _navigationController.GoBack();
+            CloseThenRunAction(_navigationController.GoBack);
         }
 
         public void Clear()
         {
             ButtonViews.Clear();
+        }
+
+        public void BackTriggered(Action goBack)
+        {
+            CloseThenRunAction(goBack);
+        }
+
+        public void PopupClosed()
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            _isClosed = true;
+            RunAction();
+        }
+
+        private UIButtonViewData ClosingOnClick(UIButtonViewData viewData)
+        {
+            Action clickAction = viewData.ClickAction;
+            return new UIButtonViewData(
+                viewData.Label,
+                () => ButtonClicked(clickAction),
+                viewData.FirstIcon,
+                viewData.SecondIcon,
+                viewData.IsInteractive,
+                viewData.IsVisible);
+        }
+
+        private void ButtonClicked(Action clickAction)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            _isButtonClicked = true;
+            _clickedAction = clickAction;
+            CloseThenRunAction(_navigationController.GoBack);
+        }
+
+        private void CloseThenRunAction(Action close)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            _isClosed = true;
+            close();
+            RunAction();
+        }
+
+        private void RunAction()
+        {
+            Action action = _isButtonClicked ? _clickedAction : _discardAction;
             _discardAction = null;
+            _clickedAction = null;
+            _isButtonClicked = false;
+            action?.Invoke();
         }
         
         private float GetPopupActiveTime()

@@ -10,7 +10,7 @@ using Zenject;
 
 namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
 {
-    public class IconMessagePopup : UIPopup
+    public class IconMessagePopup : UIPopup, IBackHandler
     {
         [SerializeField]
         private Image _icon;
@@ -21,11 +21,9 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
         
         public override string ScreenTitle => gameObject.name + "_" + _viewModel.Title.Value;
         
-        // Internal
         private readonly List<UIButton> _buttons = new();
         private IIconMessagePopupViewModel _viewModel;
         
-        // Injected
         private IFactory<IIconMessagePopupViewModel> _viewModelFactory;
 
         protected override IPopupViewModel GetPopupViewModel()
@@ -57,19 +55,11 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
 
         private void SetupButtons(UIButtonViewData[] buttonsData)
         {
-            if (_buttons.Count > buttonsData.Length)
+            while (_buttons.Count < buttonsData.Length)
             {
-                _buttons.RemoveRange(0, _buttons.Count - buttonsData.Length);
-            }
-            else if (_buttons.Count < buttonsData.Length)
-            {
-                for (int i = 0; i < buttonsData.Length - _buttons.Count; i++)
-                {
-                    UIButton uiButton = Instantiate(_buttonPrefab, _buttonsParent);
-                    uiButton.gameObject.AddComponent<ZenAutoInjecter>();
-                    uiButton.OnClick += Close;
-                    _buttons.Add(uiButton);
-                }
+                UIButton uiButton = Instantiate(_buttonPrefab, _buttonsParent);
+                uiButton.gameObject.AddComponent<ZenAutoInjecter>();
+                _buttons.Add(uiButton);
             }
         }
 
@@ -99,13 +89,20 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
                 {
                     pair.property.Unsubscribe(pair.button.SetData);
                 });
-            _buttons.ForEach(button =>
-            {
-                button.OnClick -= Close;
-                Destroy(button.gameObject);
-            });
+        }
+
+        void IBackHandler.OnBackTriggered()
+        {
+            _viewModel.BackTriggered(base.OnBackTriggered);
+        }
+
+        public override void Close()
+        {
+            base.Close();
+            _buttons.ForEach(button => Destroy(button.gameObject));
             _buttons.Clear();
             _viewModel.Clear();
+            _viewModel.PopupClosed();
         }
     }
 }
