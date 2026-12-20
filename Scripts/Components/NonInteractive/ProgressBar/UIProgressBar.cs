@@ -14,8 +14,16 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
         [SerializeField]
         private Image _fillImage;
 
+        [Tooltip("The fill amounts the bar runs between, for art with empty space at its ends. Without a Slider only.")]
+        [SerializeField]
+        private Vector2 _fillRange = new Vector2(0f, 1f);
+
         [SerializeField]
         private TextMeshProUGUI _text;
+
+        [Tooltip("The text shows 100% only once the bar is full, and 99% at most before.")]
+        [SerializeField]
+        private bool _fullOnlyWhenComplete;
 
         [Tooltip("Outlines the percentage text so it stays readable where the fill passes behind it.")]
         [SerializeField]
@@ -29,6 +37,7 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
         private float _outlineWidth = 0.2f;
 
         private bool _outlineApplied;
+        private int _shownPercent = -1;
 
         public void SetData(UIProgressBarData progressBarData)
         {
@@ -57,7 +66,7 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
             }
             else
             {
-                _fillImage.fillAmount = fraction;
+                _fillImage.fillAmount = Mathf.Lerp(_fillRange.x, _fillRange.y, fraction);
             }
 
             UpdateText(fraction);
@@ -74,9 +83,19 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
         {
             if (_text == null) return;
 
+            int percent = Mathf.RoundToInt(fraction * 100f);
+            if (_fullOnlyWhenComplete)
+            {
+                percent = fraction >= 1f ? 100 : Mathf.Min(99, percent);
+            }
+
+            // An animated bar sets its data every frame: the text changes only with the number.
+            if (percent == _shownPercent) return;
+            _shownPercent = percent;
+
             ApplyOutline();
 
-            _text.text = $"{Mathf.RoundToInt(fraction * 100f)}%";
+            _text.text = $"{percent}%";
         }
 
         // Set on the text's own material instance so other labels sharing the font material keep theirs.
