@@ -11,8 +11,12 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
     ///     with Sound Effects functionality depending on the
     ///     interactive state of the Selectable.
     /// </summary>
-    public class SoundInteractable : SelectableExtension, IPointerDownHandler
+    public class SoundInteractable : SelectableExtension, IPointerDownHandler, IPointerClickHandler
     {
+        [SerializeField]
+        [Tooltip("Play on release instead of on press. A drag that starts on the selectable, such as scrolling a list, then plays nothing.")]
+        private bool _playOnRelease;
+
         [Header("Override Defaults")]
         [SerializeField]
         [Tooltip("Override for the default interaction sound. Played when the selectable is interactive.")]
@@ -33,6 +37,22 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
         private IUiSoundSystem _uiSoundSystem;
 
         public void OnPointerDown(PointerEventData eventData)
+        {
+            if (!_playOnRelease)
+            {
+                PlaySound();
+            }
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (_playOnRelease)
+            {
+                PlaySound();
+            }
+        }
+
+        private void PlaySound()
         {
             _uiSoundSystem?.PlayUiSoundEffect(Selectable.interactable
                 ? GetPositiveSound()
