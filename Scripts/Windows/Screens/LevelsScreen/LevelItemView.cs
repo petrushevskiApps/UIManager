@@ -41,6 +41,10 @@ namespace TwoOneTwoGames.UIManager.Windows
         public int Index { get; set; }
         public GameObject View => gameObject;
 
+        protected IUILevelData LevelData => _levelData;
+        protected bool IsFunnelUnlocked => _isFunnelUnlocked;
+        protected GameObject LockIcon => _lockIcon;
+
         public virtual void SetData(
             IUiHapticsController uiHapticsController,
             IUILevelData levelData,
@@ -49,35 +53,30 @@ namespace TwoOneTwoGames.UIManager.Windows
         {
             _isFunnelUnlocked = isFunnelUnlocked;
             _levelData = levelData;
-            
+
+            // The row hides every item before it fills them, so an item it fills shows again.
+            gameObject.SetActive(true);
             gameObject.name = $"Level-{_levelData.Id + 1}";
             _onItemClicked = onItemClicked;
             _button.SetHaptics(uiHapticsController);
-            SetState();
+            SetState(GetState());
         }
 
-        private void SetState()
+        protected virtual LevelItemState GetState()
         {
-            var visualLevelId = _levelData.Id + 1;
             if (_isFunnelUnlocked && _levelData.IsCompleted)
             {
-                _background.sprite = _completedBackground;
-                _lockIcon.SetActive(false);
-                _button.SetData(new UIButtonViewData(
-                    label: new TextViewData(true, $"{visualLevelId.ToString()}"),
-                    clickAction:OnButtonClicked));
-                _stars.SetData(_levelData.Stars);
+                return LevelItemState.Completed;
             }
-            else if (_isFunnelUnlocked && _levelData.IsUnlocked)
-            {
-                _background.sprite = _unlockedBackground;
-                _lockIcon.SetActive(false);
-                _button.SetData(new UIButtonViewData(
-                    label: new TextViewData(true, $"{visualLevelId.ToString()}"),
-                    clickAction:OnButtonClicked));
-                _stars.SetData(_levelData.Stars);
-            }
-            else
+
+            return _isFunnelUnlocked && _levelData.IsUnlocked
+                ? LevelItemState.Unlocked
+                : LevelItemState.Locked;
+        }
+
+        protected virtual void SetState(LevelItemState state)
+        {
+            if (state == LevelItemState.Locked)
             {
                 _background.sprite = _lockedBackground;
                 _lockIcon.SetActive(true);
@@ -85,7 +84,16 @@ namespace TwoOneTwoGames.UIManager.Windows
                     isInteractive: false,
                     clickAction:OnButtonClicked));
                 _stars.gameObject.SetActive(false);
+                return;
             }
+
+            var visualLevelId = _levelData.Id + 1;
+            _background.sprite = state == LevelItemState.Completed ? _completedBackground : _unlockedBackground;
+            _lockIcon.SetActive(false);
+            _button.SetData(new UIButtonViewData(
+                label: new TextViewData(true, $"{visualLevelId.ToString()}"),
+                clickAction:OnButtonClicked));
+            _stars.SetData(_levelData.Stars);
         }
 
         private void OnButtonClicked()
