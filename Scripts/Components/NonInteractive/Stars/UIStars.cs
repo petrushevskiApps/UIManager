@@ -50,7 +50,13 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
         public void SetData(int starsCount)
         {
             gameObject.SetActive(true);
-            
+
+            // A reused view may still show stars from its last use.
+            for (var i = Mathf.Max(0, starsCount); i < _stars.Count; i++)
+            {
+                _stars[i].SetActive(false);
+            }
+
             if (_delayPresentationStart == 0 || !gameObject.activeInHierarchy)
             {
                 ToggleStars(starsCount);
@@ -66,7 +72,7 @@ namespace TwoOneTwoGames.UIManager.Components.NonInteractive
 
         private void ToggleStars(int starsCount)
         {
-            for (var i = 0; i < starsCount; i++)
+            for (var i = 0; i < Mathf.Min(starsCount, _stars.Count); i++)
             {
                 var index = i;
                 if (_delayBetweenStars == 0 || !gameObject.activeInHierarchy)
