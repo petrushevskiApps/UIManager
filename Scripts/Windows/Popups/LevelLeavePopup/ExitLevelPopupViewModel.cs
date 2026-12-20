@@ -7,7 +7,7 @@ using TwoOneTwoGames.UIManager.Utilities.ReactiveProperty;
 
 namespace TwoOneTwoGames.UIManager.Windows
 {
-    internal class ExitLevelPopupViewModel : IExitLevelPopupViewModel
+    public class ExitLevelPopupViewModel : IExitLevelPopupViewModel
     {
         // Reactive Properties
         public IReactiveProperty<string> Title { get; }
