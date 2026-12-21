@@ -112,7 +112,8 @@ namespace TwoOneTwoGames.ZenRings.UserInterface.Windows
                 viewData.FirstIcon,
                 viewData.SecondIcon,
                 viewData.IsInteractive,
-                viewData.IsVisible);
+                viewData.IsVisible,
+                viewData.Style);
         }
 
         private void ButtonClicked(Action clickAction)

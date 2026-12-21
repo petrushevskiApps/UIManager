@@ -56,6 +56,7 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
             gameObject.SetActive(viewData.IsVisible);
             
             _label.SetData(viewData.Label);
+            ApplyStyle(viewData.Style);
 
             if (_firstIcon != null && viewData.FirstIcon.HasValue)
             {
@@ -70,6 +71,28 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
             OnClick = viewData.ClickAction;
             
             _button.interactable = viewData.IsInteractive;
+        }
+
+        private void ApplyStyle(UIButtonStyle style)
+        {
+            if (style == null)
+            {
+                return;
+            }
+
+            if (_button.image != null)
+            {
+                _button.image.sprite = style.BackgroundSprite;
+                _button.image.color = style.BackgroundColor;
+            }
+
+            if (_label != null && style.Font != null)
+            {
+                _label.font = style.Font;
+                _label.fontSharedMaterial = style.FontMaterial != null ? style.FontMaterial : style.Font.material;
+                _label.fontSize = style.FontSize;
+                _label.fontStyle = style.FontStyle;
+            }
         }
 
         private void ButtonClicked()

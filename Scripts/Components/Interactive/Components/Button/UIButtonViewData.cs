@@ -13,6 +13,7 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
         public Action ClickAction { get; }
         public ImageViewData? FirstIcon { get; }
         public ImageViewData? SecondIcon { get; }
+        public UIButtonStyle Style { get; }
 
         public UIButtonViewData(
             TextViewData label = default, 
@@ -20,7 +21,8 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
             ImageViewData? firstIcon = null,
             ImageViewData? secondIcon = null,
             bool isInteractive = true,
-            bool isVisible = true)
+            bool isVisible = true,
+            UIButtonStyle style = null)
         {
             IsVisible = isVisible;
             IsInteractive = isInteractive;
@@ -28,6 +30,7 @@ namespace TwoOneTwoGames.UIManager.Components.Interactive
             ClickAction = clickAction;
             FirstIcon = firstIcon;
             SecondIcon = secondIcon;
+            Style = style;
         }
     }
 }
