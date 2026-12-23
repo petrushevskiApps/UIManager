@@ -18,6 +18,9 @@ namespace TwoOneTwoGames.UIManager.Windows
         [SerializeField]
         private UIButton _pauseButton;
 
+        [SerializeField]
+        private bool _showPauseButton = true;
+
         // [SerializeField]
         // private UIButton _hintButton;
 
@@ -41,7 +44,18 @@ namespace TwoOneTwoGames.UIManager.Windows
                 ViewModel.ProgressBarData.Subscribe(_progressBar.SetData);
             }
 
-            ViewModel.PauseButton.Subscribe(_pauseButton.SetData);
+            if (_pauseButton != null)
+            {
+                if (_showPauseButton)
+                {
+                    ViewModel.PauseButton.Subscribe(_pauseButton.SetData);
+                }
+                else
+                {
+                    _pauseButton.gameObject.SetActive(false);
+                }
+            }
+
             ViewModel.ScreenResumed();
         }
 
@@ -53,7 +67,10 @@ namespace TwoOneTwoGames.UIManager.Windows
             {
                 ViewModel.ProgressBarData.Unsubscribe(_progressBar.SetData);
             }
-            ViewModel.PauseButton.Unsubscribe(_pauseButton.SetData);
+            if (_pauseButton != null)
+            {
+                ViewModel.PauseButton.Unsubscribe(_pauseButton.SetData);
+            }
             ViewModel.ScreenHidden();
         }
 

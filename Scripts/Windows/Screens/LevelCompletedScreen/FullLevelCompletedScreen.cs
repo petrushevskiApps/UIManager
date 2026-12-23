@@ -33,6 +33,16 @@ namespace TwoOneTwoGames.UIManager.Windows
         [SerializeField]
         private UIButton _doubleRewardButton;
 
+        [Header("Visibility")]
+        [SerializeField]
+        private bool _showStars = true;
+
+        [SerializeField]
+        private bool _showEarnedCoinsText = true;
+
+        [SerializeField]
+        private bool _showDoubleRewardButton = true;
+
         // Injected
         protected ILevelCompletedScreenViewModel ViewModel;
 
@@ -79,12 +89,26 @@ namespace TwoOneTwoGames.UIManager.Windows
 
             if (_doubleRewardButton != null)
             {
-                ViewModel.DoubleRewardButton.Subscribe(_doubleRewardButton.SetData);
+                if (_showDoubleRewardButton)
+                {
+                    ViewModel.DoubleRewardButton.Subscribe(_doubleRewardButton.SetData);
+                }
+                else
+                {
+                    _doubleRewardButton.gameObject.SetActive(false);
+                }
             }
 
             if (_stars != null)
             {
-                ViewModel.EarnedStars.Subscribe(_stars.SetData);
+                if (_showStars)
+                {
+                    ViewModel.EarnedStars.Subscribe(_stars.SetData);
+                }
+                else
+                {
+                    _stars.gameObject.SetActive(false);
+                }
             }
 
             if (_title != null)
@@ -93,7 +117,14 @@ namespace TwoOneTwoGames.UIManager.Windows
             }
             if (_earnedCoinsText != null)
             {
-                ViewModel.EarnedCoinsText.Subscribe(_earnedCoinsText.SetData);
+                if (_showEarnedCoinsText)
+                {
+                    ViewModel.EarnedCoinsText.Subscribe(_earnedCoinsText.SetData);
+                }
+                else
+                {
+                    _earnedCoinsText.gameObject.SetActive(false);
+                }
             }
         }
 

@@ -19,6 +19,11 @@ namespace TwoOneTwoGames.UIManager.ScreenNavigation
 
         public void SetElement(bool isActive)
         {
+            if (_element == null)
+            {
+                return;
+            }
+
             _element.SetActive(_onScreenShownElementState == isActive);
         }
     }

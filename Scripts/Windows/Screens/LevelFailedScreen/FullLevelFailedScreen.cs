@@ -23,6 +23,9 @@ namespace TwoOneTwoGames.UIManager.Windows
         [SerializeField]
         private UIButton _settingsButton;
 
+        [SerializeField]
+        private bool _showReviveButton = true;
+
         // Injected
         protected ILevelFailedScreenViewModel ViewModel;
 
@@ -43,7 +46,14 @@ namespace TwoOneTwoGames.UIManager.Windows
 
             if (_reviveButton != null)
             {
-                ViewModel.ReviveButton.Subscribe(_reviveButton.SetData);
+                if (_showReviveButton)
+                {
+                    ViewModel.ReviveButton.Subscribe(_reviveButton.SetData);
+                }
+                else
+                {
+                    _reviveButton.gameObject.SetActive(false);
+                }
             }
 
             if (_replayButton != null)
