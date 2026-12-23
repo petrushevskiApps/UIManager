@@ -10,9 +10,9 @@ namespace TwoOneTwoGames.UIManager.Windows
     public class LevelCompletedScreenViewModel : ILevelCompletedScreenViewModel
     {
         // Reactive Properties
-        public IReactiveProperty<int> EarnedStars { get; private set; }
+        public IReactiveProperty<int> EarnedStars { get; }
         public IReactiveProperty<string> Title { get; }
-        public IReactiveProperty<string> EarnedCoinsText { get; private set; }
+        public IReactiveProperty<string> EarnedCoinsText { get; }
         public IReactiveProperty<UIButtonViewData> ReplayButton { get; }
         public IReactiveProperty<UIButtonViewData> HomeButton { get; }
         public IReactiveProperty<UIButtonViewData> SettingsButton { get; }
@@ -68,9 +68,6 @@ namespace TwoOneTwoGames.UIManager.Windows
         
         public virtual void ScreenResumed()
         {
-            EarnedStars = new ReactiveProperty<int>();
-            EarnedCoinsText = new ReactiveProperty<string>();
-
             if (!_isSfxPlayed)
             {
                 _uiSoundSystem.PlayUiSoundEffect(_uiAudioPalette.LevelCompletedBackgroundMusic);
@@ -88,6 +85,8 @@ namespace TwoOneTwoGames.UIManager.Windows
         public void ScreenClosed()
         {
             _isSfxPlayed = false;
+            EarnedStars.Value = default;
+            EarnedCoinsText.Value = default;
         }
 
         public void OnBackTriggered()
