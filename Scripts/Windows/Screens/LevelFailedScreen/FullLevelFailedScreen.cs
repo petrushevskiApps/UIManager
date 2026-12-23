@@ -51,7 +51,7 @@ namespace TwoOneTwoGames.UIManager.Windows
                 ViewModel.ReplayButton.Subscribe(_replayButton.SetData);
             }
 
-            if (_replayButton != null)
+            if (_homeButton != null)
             {
                 ViewModel.HomeButton.Subscribe(_homeButton.SetData);
             }
@@ -83,7 +83,7 @@ namespace TwoOneTwoGames.UIManager.Windows
                 ViewModel.ReplayButton.Unsubscribe(_replayButton.SetData);
             }
 
-            if (_replayButton != null)
+            if (_homeButton != null)
             {
                 ViewModel.HomeButton.Unsubscribe(_homeButton.SetData);
             }
