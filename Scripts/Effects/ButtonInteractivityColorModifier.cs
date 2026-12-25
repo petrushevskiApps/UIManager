@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using JetBrains.Annotations;
 using TwoOneTwoGames.UIManager.Components.Interactive;
+using TwoOneTwoGames.UIManager.Effects;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,10 @@ public class ButtonInteractivityColorModifier : MonoBehaviour
 {
     [SerializeField]
     private List<ImageState> _states;
+
+    [SerializeField]
+    [Tooltip("Labels recoloured with the button. They keep their own colour outside play mode.")]
+    private List<LabelState> _labelStates = new();
     
     private InteractivityMonitor _interactivityMonitor;
 
@@ -28,7 +33,7 @@ public class ButtonInteractivityColorModifier : MonoBehaviour
 
     private void OnDisable()
     {
-        _interactivityMonitor.InteractivityChangedEvent.AddListener(OnInteractivityChanged);
+        _interactivityMonitor.InteractivityChangedEvent.RemoveListener(OnInteractivityChanged);
     }
 
     private void OnInteractivityChanged(bool isInteractive)
@@ -47,6 +52,19 @@ public class ButtonInteractivityColorModifier : MonoBehaviour
             else
             {
                 state.Image.color = state.InactiveColor;
+            }
+        }
+
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        foreach (LabelState state in _labelStates)
+        {
+            if (state.Label != null)
+            {
+                state.Label.color = isInteractive ? state.ActiveColor : state.InactiveColor;
             }
         }
     }
