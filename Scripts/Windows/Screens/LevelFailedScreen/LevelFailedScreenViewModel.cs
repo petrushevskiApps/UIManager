@@ -12,13 +12,14 @@ namespace TwoOneTwoGames.UIManager.Windows
     {
         // Reactive Properties
         public IReactiveProperty<string> Title { get; }
-        public IReactiveProperty<UIButtonViewData> ReviveButton { get; private set; }
+        public IReactiveProperty<UIButtonViewData> ReviveButton { get; }
         public IReactiveProperty<UIButtonViewData> ReplayButton { get; }
         public IReactiveProperty<UIButtonViewData> HomeButton { get; }
         public IReactiveProperty<UIButtonViewData> SettingsButton { get; }
         
         // Internal
         private bool _isSfxPlayed;
+        private Action _reviveAction;
         
         // Injected
         private readonly IScreenNavigation _screenNavigation;
@@ -48,7 +49,7 @@ namespace TwoOneTwoGames.UIManager.Windows
 
             Title = new ReactiveProperty<string>("Level Failed");
             ReviveButton = new ReactiveProperty<UIButtonViewData>(new UIButtonViewData(
-                isInteractive: false,
+                isVisible: false,
                 clickAction: ReviveButtonClicked));
             ReplayButton = new ReactiveProperty<UIButtonViewData>(new UIButtonViewData(
                 clickAction: ReplayButtonClicked));
@@ -98,6 +99,12 @@ namespace TwoOneTwoGames.UIManager.Windows
         protected virtual void ReviveButtonClicked()
         {
             _analyticsEventsHandler.SendUiEvent(UiAnalyticsKeys.PlayerActions.Click, "ReviveButton");
+            if (_reviveAction != null)
+            {
+                _reviveAction();
+                return;
+            }
+
             _uiLevelController.ReviveAndContinueLevel();
         }
 
@@ -109,12 +116,13 @@ namespace TwoOneTwoGames.UIManager.Windows
 
         public void SetReviveButtonTitle(bool isVisible, string title, Action onReviveAction)
         {
-            ReviveButton = new ReactiveProperty<UIButtonViewData>(new UIButtonViewData(
+            _reviveAction = onReviveAction;
+            ReviveButton.Value = new UIButtonViewData(
                 isVisible: isVisible,
                 label: new TextViewData(true, title),
-                isInteractive: false,
-                clickAction: ReviveButtonClicked));
+                clickAction: ReviveButtonClicked);
         }
+
         private void GoToMainScreen()
         {
             _uiLevelController.LeaveLevel();
