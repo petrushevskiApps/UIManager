@@ -453,6 +453,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _label: {fileID: 7101682504453503374}
+  _firstIcon: {fileID: 1317923172229441152}
+  _secondIcon: {fileID: 3569746511367600316}
   _ignoreHaptics: 0
   OnClick:
     m_PersistentCalls:
